@@ -321,6 +321,7 @@ def search_music(search):
         if song_score > 0.8: # "exact" match of a song
             pass
         elif 0 < song_score < 0.6 and artist_score > 0.8: # we don't have this particular song
+            print('Artist known, but song needs downloading')
             inet_search = True
         elif score < 0.51: # we don't have this song/artist/combo
             inet_search = True
@@ -366,8 +367,8 @@ def threshold_search(search):
 
 def bkg_save_song(song, cachewildcard):
     global playlist
-    youtube_cache_song(song, cachewildcard)
-    if song not in playlist:
+    cachename = youtube_cache_song(song, cachewildcard)
+    if cachename and song not in playlist:
         playlist += [song]
         save_list(playlist)
 
@@ -626,7 +627,10 @@ def _confixs(s):
     return util.str2prt(s)
 
 def _match_ratio(s1,s2):
-    return difflib.SequenceMatcher(None,s1,s2).ratio()
+    s1 = s1.replace('the ', '')
+    s2 = s2.replace('the ', '')
+    # print(s1, "==", s2)
+    return difflib.SequenceMatcher(None, s1, s2).ratio()
 
 
 parser = argparse.ArgumentParser()

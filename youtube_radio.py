@@ -18,12 +18,13 @@ accept_language = 'Accept-Language: en,en-US;q=0.9,sv;q=0.8'
 referrer = 'Referer: https://search.brave.com/'
 pages = re.compile(r'title:"(.*?)",url:"(https://.*?youtube.com/watch.+?)"')
 parenths = re.compile(r'(.*?)\((.*?)\)(.*)')
-bad_urls = 'list= /channel/'.split()
-bad_names = 'review reaction tutorial lesson beginner'.split()
+bad_urls = 'list= /channel/ /user/ /@'.split()
+bad_names = 'review reaction tutorial lesson beginner visualizer'.split()
 drop_words = 'album official video music youtube https'.split()
 like_words = 'lyrics'.split()
 dislike_words = 'cover'.split()
 clean_ends = lambda s: s.strip(' \t-+"\'=!.')
+ALLOWED_EXTS = '.webm .mp3 .mp4 .avi .mov .wmv .mkv .ogg .opus'.split()
 
 
 def clean_hit(name, url, names, urls, verbose=False):
@@ -266,6 +267,8 @@ def cache_song(url, wildcard, verbose=True):
     _,_,yid = url.partition('?v=')
     yid,_,_ = yid.partition('&')
     for src_filename in glob(f'*{yid}*'):
+        if not any(src_filename.endswith(ext) for ext in ALLOWED_EXTS):
+            continue
         # if verbose:
         #     print(f'found file {src_filename}')
         break
